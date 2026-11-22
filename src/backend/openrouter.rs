@@ -141,7 +141,7 @@ mod tests {
         let r = OpenRouter::new("", "k", "").request(&job);
         let parts = r["messages"][0]["content"].as_array().unwrap();
         let text = parts[0]["text"].as_str().unwrap();
-        assert!(text.contains("Stay close") == false && text.contains("inspiration"));
+        assert!(!text.contains("Stay close") && text.contains("inspiration"));
         assert!(!text.contains("extra instructions") && !text.contains("Redraw"));
         assert!(text.contains("a cat"));
         let url = parts[1]["image_url"]["url"].as_str().unwrap();

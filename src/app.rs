@@ -141,12 +141,11 @@ impl App {
                 Err(e) => self.say(false, e),
             }
         }
-        if let Ok(text) = std::env::var("COLOURING_AUTORUN") {
-            if !text.trim().is_empty() {
+        if let Ok(text) = std::env::var("COLOURING_AUTORUN")
+            && !text.trim().is_empty() {
                 self.request = text.clone();
                 self.start(ctx, text);
             }
-        }
         if std::env::var("COLOURING_AUTORUN_THEN").as_deref() == Ok("gallery") {
             self.open_gallery(ctx);
         }
@@ -341,12 +340,11 @@ impl App {
         if self.screen == Screen::Gallery && self.gallery_seen != self.jobs.version() {
             self.refresh_gallery(ctx);
         }
-        if let Some(until) = self.notice_until {
-            if Instant::now() > until {
+        if let Some(until) = self.notice_until
+            && Instant::now() > until {
                 self.notice = None;
                 self.notice_until = None;
             }
-        }
     }
 
     pub fn open_gallery(&mut self, ctx: &egui::Context) {
@@ -886,8 +884,8 @@ impl App {
         let id = egui::Id::unique("mic");
         let resp = ui.interact(rect, id, Sense::click_and_drag());
         let mut down = resp.is_pointer_button_down_on();
-        if let Some((since, secs)) = &mut self.auto_hold {
-            if *secs > 0.0 {
+        if let Some((since, secs)) = &mut self.auto_hold
+            && *secs > 0.0 {
                 let t = *since.get_or_insert_with(Instant::now);
                 if t.elapsed().as_secs_f32() < *secs {
                     down = true;
@@ -896,12 +894,10 @@ impl App {
                 }
                 ctx.request_repaint();
             }
-        }
-        if down && !self.voice.busy() {
-            if let Err(e) = self.voice.start() {
+        if down && !self.voice.busy()
+            && let Err(e) = self.voice.start() {
                 self.say(false, e);
             }
-        }
         if listening && !down {
             let settings = self.voice_settings();
             let wake = ctx.clone();

@@ -134,11 +134,10 @@ pub fn json_object(text: &str) -> Option<Value> {
             continue;
         }
         let mut stream = serde_json::Deserializer::from_str(&text[*start..]).into_iter::<Value>();
-        if let Some(Ok(v)) = stream.next() {
-            if v.is_object() || v.is_array() {
+        if let Some(Ok(v)) = stream.next()
+            && (v.is_object() || v.is_array()) {
                 return Some(v);
             }
-        }
         let _ = i;
     }
     None

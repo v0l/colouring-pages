@@ -408,7 +408,7 @@ mod tests {
         let mut img = GrayImage::from_pixel(900, 1200, Luma([240]));
         for x in 50..350u32 {
             for y in 900..1100u32 {
-                let edge = x < 62 || x > 338 || y < 912 || y > 1088;
+                let edge = !(62..=338).contains(&x) || !(912..=1088).contains(&y);
                 if edge {
                     img.put_pixel(x, y, Luma([10]));
                 }

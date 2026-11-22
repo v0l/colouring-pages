@@ -473,8 +473,10 @@ pub mod tests {
         assert!(seen.iter().all(|r| r.as_deref().map(|v| v.as_slice()) == Some(b"DOGPNG".as_slice())));
     }
 
+    type Seen = Arc<Mutex<Vec<Option<Arc<Vec<u8>>>>>>;
+
     struct Looker {
-        seen: Arc<Mutex<Vec<Option<Arc<Vec<u8>>>>>>,
+        seen: Seen,
     }
 
     #[async_trait]

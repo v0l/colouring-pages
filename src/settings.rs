@@ -119,11 +119,10 @@ impl Settings {
         let Some(text) = std::fs::read_to_string(path).ok() else { return Settings::default() };
         let Ok(mut settings) = serde_json::from_str::<Settings>(&text) else { return Settings::default() };
         let has_age = serde_json::from_str::<serde_json::Value>(&text).map(|v| v.get("age").is_some()).unwrap_or(false);
-        if let Some(detail) = settings.detail.take() {
-            if !has_age {
+        if let Some(detail) = settings.detail.take()
+            && !has_age {
                 settings.age = Age::from_detail(detail);
             }
-        }
         settings
     }
 
@@ -179,9 +178,11 @@ mod tests {
     fn settings_round_trip_through_a_file() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("deep/settings.json");
-        let mut s = Settings::default();
-        s.openrouter_key = "sk-or".into();
-        s.paper = "letter".into();
+        let s = Settings {
+            openrouter_key: "sk-or".into(),
+            paper: "letter".into(),
+            ..Default::default()
+        };
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path), s);
         assert_eq!(s.paper(), Paper::Letter);
@@ -225,9 +226,7 @@ mod tests {
     fn the_age_and_closeness_are_remembered() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.json");
-        let mut s = Settings::default();
-        s.age = Age::Adult;
-        s.close = true;
+        let s = Settings { age: Age::Adult, close: true, ..Default::default() };
         s.save(&path).unwrap();
         let back = Settings::load(&path);
         assert_eq!(back.look(), Look { age: Age::Adult, close: true });

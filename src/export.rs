@@ -105,7 +105,7 @@ mod tests {
             .filter(|l| l.ends_with(" 00000 n "))
             .map(|l| l[..10].parse().unwrap())
             .collect();
-        assert_eq!(entries.len(), 1 + 1 + 2 * 3 - 0);
+        assert_eq!(entries.len(), (1 + 1 + 2 * 3));
         for (i, off) in entries.iter().enumerate() {
             let want = format!("{} 0 obj", i + 1);
             assert!(doc[*off..].starts_with(want.as_bytes()), "object {}", i + 1);
