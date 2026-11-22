@@ -226,7 +226,7 @@ mod tests {
     fn the_age_and_closeness_are_remembered() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.json");
-        let s = Settings { age: Age::Adult, close: true, ..Default::default() };
+        let mut s = Settings { age: Age::Adult, close: true, ..Default::default() };
         s.save(&path).unwrap();
         let back = Settings::load(&path);
         assert_eq!(back.look(), Look { age: Age::Adult, close: true });
