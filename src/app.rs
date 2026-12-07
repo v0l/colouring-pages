@@ -3,7 +3,7 @@ use crate::clean::Paper;
 use crate::detail::Age;
 use crate::jobs::{Job, Jobs, Page, Step};
 use crate::plan::PAGES;
-use crate::settings::{self, Listen, Settings};
+use crate::settings::{self, Settings};
 use crate::store::{Entry, Status, Store};
 use crate::voice::{self, Said, Voice};
 use crate::outputs;
@@ -153,8 +153,6 @@ impl App {
 
     fn voice_settings(&self) -> voice::Settings {
         voice::Settings {
-            here: self.settings.listen == Listen::Here,
-            model: self.settings.whisper_model.clone(),
             url: self.settings.speech_url.clone(),
             key: self.settings.speech_key.clone(),
             server_model: self.settings.speech_model.clone(),
@@ -1168,27 +1166,15 @@ fn settings_form(ui: &mut Ui, s: &mut Settings) {
     });
     ui.add_space(8.0);
     section(ui, "listening", "turns speech into words", |ui| {
-        let mut here = s.listen;
-        row(ui, "listen", |ui| {
-            if choice(ui, "listen", &mut here, [(Listen::Here, "on this device".to_string()), (Listen::Server, "on a speech server".to_string())]) {
-                s.listen = here;
-            }
+        row(ui, "address", |ui| {
+            field(ui, &mut s.speech_url, "http://host:7420/v1");
         });
-        if s.listen == Listen::Here {
-            row(ui, "model", |ui| {
-                choice(ui, "whisper", &mut s.whisper_model, agent_voice::voice::LOCAL_MODELS.iter().map(|m| (m.0.to_string(), format!("{} ({} MB)", m.2, m.3))));
-            });
-        } else {
-            row(ui, "address", |ui| {
-                field(ui, &mut s.speech_url, "http://host:7420/v1");
-            });
-            row(ui, "key", |ui| {
-                secret(ui, &mut s.speech_key);
-            });
-            row(ui, "model", |ui| {
-                field(ui, &mut s.speech_model, "whisper-1");
-            });
-        }
+        row(ui, "key", |ui| {
+            secret(ui, &mut s.speech_key);
+        });
+        row(ui, "model", |ui| {
+            field(ui, &mut s.speech_model, "whisper-1");
+        });
     });
 }
 

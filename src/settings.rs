@@ -10,13 +10,6 @@ pub const DEFAULT_LLM_MODEL: &str = "code";
 pub const DEFAULT_VISION_MODEL: &str = "";
 pub const DEFAULT_COMFY_URL: &str = "http://10.100.2.32:8188";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
-pub enum Listen {
-    #[default]
-    Here,
-    Server,
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default = "Settings::builtin")]
 pub struct Settings {
@@ -34,8 +27,6 @@ pub struct Settings {
     pub detail: Option<Detail>,
     pub close: bool,
     pub paper: String,
-    pub listen: Listen,
-    pub whisper_model: String,
     pub speech_url: String,
     pub speech_key: String,
     pub speech_model: String,
@@ -69,8 +60,6 @@ impl Settings {
             detail: None,
             close: false,
             paper: Paper::A4.id().into(),
-            listen: if cfg!(target_os = "android") { Listen::Server } else { Listen::Here },
-            whisper_model: agent_voice::voice::DEFAULT_MODEL.into(),
             speech_url: String::new(),
             speech_key: String::new(),
             speech_model: String::new(),

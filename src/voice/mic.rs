@@ -29,21 +29,14 @@ enum State {
     Reading,
 }
 
-#[cfg(local_speech)]
-type Loaded = Arc<Mutex<Option<agent_voice::speech::Transcriber>>>;
-#[cfg(not(local_speech))]
-type Loaded = ();
-
 pub struct Voice {
     state: State,
     tx: Sender<Event>,
     rx: Receiver<Event>,
-    loaded: Loaded,
     pub status: String,
 }
 
 enum Event {
-    Status(String),
     Text(String),
     Failed(String),
 }
@@ -51,7 +44,7 @@ enum Event {
 impl Default for Voice {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Voice { state: State::Idle, tx, rx, loaded: Default::default(), status: String::new() }
+        Voice { state: State::Idle, tx, rx, status: String::new() }
     }
 }
 
@@ -123,16 +116,10 @@ impl Voice {
     fn read(&self, pcm: Vec<f32>, settings: &Settings, wake: impl Fn() + Send + Sync + 'static) {
         let tx = self.tx.clone();
         let settings = settings.clone();
-        let loaded = self.loaded.clone();
         std::thread::Builder::new()
             .name("colouring-speech".into())
             .spawn(move || {
-                let said = if settings.here {
-                    read_here(&settings, &pcm, &tx, &wake, &loaded)
-                } else {
-                    read_on_server(&settings, &pcm)
-                };
-                let _ = tx.send(match said {
+                let _ = tx.send(match read_on_server(&settings, &pcm) {
                     Ok(t) => Event::Text(t),
                     Err(e) => Event::Failed(e),
                 });
@@ -145,7 +132,6 @@ impl Voice {
         let mut out = Vec::new();
         for ev in self.rx.try_iter().collect::<Vec<_>>() {
             match ev {
-                Event::Status(s) => self.status = s,
                 Event::Text(t) => {
                     self.state = State::Idle;
                     self.status.clear();
@@ -160,59 +146,6 @@ impl Voice {
         }
         out
     }
-}
-
-#[cfg(local_speech)]
-pub fn models_dir() -> std::path::PathBuf {
-    let shared = dirs_shared();
-    shared.unwrap_or_else(|| crate::settings::data_dir().join("models"))
-}
-
-#[cfg(local_speech)]
-fn dirs_shared() -> Option<std::path::PathBuf> {
-    let own = crate::settings::data_dir().join("models");
-    let theirs = std::env::var_os("HOME")
-        .map(|h| std::path::PathBuf::from(h).join(".local/share/agentbench/models"))?;
-    let model = agent_voice::voice::DEFAULT_MODEL;
-    (!own.join(model).exists() && theirs.join(model).join("model.safetensors").exists()).then_some(theirs)
-}
-
-#[cfg(local_speech)]
-fn read_here(
-    settings: &Settings,
-    pcm: &[f32],
-    tx: &Sender<Event>,
-    wake: &(impl Fn() + Send + Sync + 'static),
-    loaded: &Loaded,
-) -> Result<String, String> {
-    let mut slot = loaded.lock().unwrap_or_else(|e| e.into_inner());
-    let t = slot.get_or_insert_with(|| agent_voice::speech::Transcriber::new(models_dir()));
-    let id = if agent_voice::voice::model(&settings.model).is_some() {
-        settings.model.as_str()
-    } else {
-        agent_voice::voice::DEFAULT_MODEL
-    };
-    if !t.installed(id) {
-        t.download(id, &|p| {
-            let _ = tx.send(Event::Status(format!("fetching the ears: {} MB", p.got_mb)));
-            wake();
-        })?;
-    }
-    let _ = tx.send(Event::Status("listening".into()));
-    wake();
-    t.load(id)?;
-    t.transcribe(pcm)
-}
-
-#[cfg(not(local_speech))]
-fn read_here(
-    _: &Settings,
-    _: &[f32],
-    _: &Sender<Event>,
-    _: &(impl Fn() + Send + Sync + 'static),
-    _: &Loaded,
-) -> Result<String, String> {
-    Err("this build cannot listen on its own, set a speech server in settings".into())
 }
 
 pub fn read_on_server(settings: &Settings, pcm: &[f32]) -> Result<String, String> {
@@ -310,8 +243,6 @@ mod tests {
     fn a_take_is_sent_to_the_speech_server_as_a_wav_with_the_key() {
         let fake = serve(|_| Reply::json(serde_json::json!({"text": " cute christmas cats "})));
         let s = Settings {
-            here: false,
-            model: String::new(),
             url: format!("{}/v1", fake.url),
             key: "k".into(),
             server_model: "whisper-large".into(),
@@ -341,7 +272,7 @@ mod tests {
     #[test]
     fn a_failing_speech_server_is_reported() {
         let fake = serve(|_| Reply::status(500, "boom"));
-        let s = Settings { here: false, model: String::new(), url: fake.url.clone(), key: String::new(), server_model: String::new() };
+        let s = Settings { url: fake.url.clone(), key: String::new(), server_model: String::new() };
         assert!(read_on_server(&s, &vec![0.1; 1600]).unwrap_err().contains("500"));
     }
 

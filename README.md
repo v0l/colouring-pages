@@ -29,7 +29,7 @@ The language model is any OpenAI-compatible chat endpoint (default `https://yalr
 
 Nothing was added to agentbench or the bench-suite catalog.
 
-- Voice capture: `src/voice/mic.rs` is a trimmed copy of `agentbench/crates/app/src/voice/native.rs` (cpal microphone, take handling, local Whisper through `egui_bench::speech`, or an OpenAI-compatible `/audio/transcriptions` server through `egui_bench::voice::Server`). The endpoint detection and live partial readings were dropped, because the button is hold-to-talk.
+- Voice capture: `src/voice/mic.rs` is a trimmed copy of `agentbench/crates/app/src/voice/native.rs` (cpal microphone, take handling, an OpenAI-compatible `/audio/transcriptions` server through `egui_bench::voice::Server`). The endpoint detection and live partial readings were dropped, because the button is hold-to-talk.
 - Android microphone permission and activity access: `src/platform.rs` is adapted from `agentbench/crates/app/src/voice/android.rs`. Keyboard and system bar insets in `src/system.rs` are copied from `agentbench/crates/app/src/system.rs`.
 - The OpenAI-compatible chat client (`src/llm.rs`) follows the request shape of `agentbench/crates/server/src/titles.rs`, written fresh without the agentbench server types.
 - The look: `egui_bench` 0.9.4 (a crates.io dependency) for the theme, keys, sections, modals and toast. The shell layout follows agentbench's app.
@@ -42,7 +42,7 @@ cargo run --release
 cargo test
 ```
 
-Local Whisper is on by default and fetches its model on first use (it reuses `~/.local/share/agentbench/models` when that holds the default model). Without it, set a speech server in settings.
+Speech to text needs a speech server (an OpenAI-compatible `/audio/transcriptions` endpoint, such as inference-bench). Set its address in settings.
 
 Settings and history live in `~/.local/share/colouring-pages` (override with `COLOURING_PAGES_HOME`). Saved PDFs and PNGs go to `~/Pictures/colouring-pages`. Printing uses `lp`.
 

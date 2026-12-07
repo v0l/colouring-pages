@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - An age slider (2 to 12, teen, adult) replaces the detail row and shapes the wording, detail and subject style.
+- Speech to text uses a speech server only, because agent-voice no longer carries in-process Whisper. The listen and whisper model settings are gone.
 
 ## [0.1.1] - 2026-11-14
 

@@ -10,8 +10,6 @@ pub const MAX_SECONDS: usize = 30;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
-    pub here: bool,
-    pub model: String,
     pub url: String,
     pub key: String,
     pub server_model: String,
@@ -19,13 +17,7 @@ pub struct Settings {
 
 impl Settings {
     pub fn problem(&self) -> Option<&'static str> {
-        if self.here {
-            if cfg!(local_speech) {
-                None
-            } else {
-                Some("this build cannot listen on its own, set a speech server in settings")
-            }
-        } else if self.url.trim().is_empty() {
+        if self.url.trim().is_empty() {
             Some("set the speech server address in settings, or type the request")
         } else {
             None
@@ -76,7 +68,7 @@ mod tests {
 
     #[test]
     fn a_server_needs_an_address() {
-        let mut s = Settings { here: false, model: String::new(), url: String::new(), key: String::new(), server_model: String::new() };
+        let mut s = Settings { url: String::new(), key: String::new(), server_model: String::new() };
         assert!(s.problem().is_some());
         s.url = "http://x/v1".into();
         assert!(s.problem().is_none());
